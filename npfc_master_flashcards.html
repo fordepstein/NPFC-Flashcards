@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPFC Master Flashcards</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#efefec;
+  --bg-success:#eaf3de;--bg-info:#e6f1fb;--bg-warn:#FAECE7;
+  --text:#1a1a18;--text2:#6b6b67;--text3:#9b9b96;
+  --text-success:#3b6d11;--text-warn:#993C1D;--text-info:#185fa5;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --border-success:rgba(59,109,17,0.3);
+  --radius:8px;--radius-lg:12px;
+  --font:system-ui,-apple-system,sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#282825;--bg3:#323230;
+    --bg-success:#17340a;--bg-info:#04243f;--bg-warn:#3a1508;
+    --text:#f0ede8;--text2:#a0a09a;--text3:#6a6a65;
+    --text-success:#8dc55a;--text-warn:#f0997b;--text-info:#85b7eb;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --border-success:rgba(141,197,90,0.3);
+  }
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;padding:0}
+.page{max-width:680px;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-size:22px;font-weight:500;margin-bottom:4px}
+.subtitle{font-size:13px;color:var(--text2);margin-bottom:1.25rem}
+.stats-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.stat{background:var(--bg2);border-radius:var(--radius);padding:6px 12px;font-size:12px;color:var(--text2)}
+.stat strong{color:var(--text);font-weight:500}
+.top-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.filter-btn{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:5px 11px;font-size:12px;cursor:pointer;color:var(--text2);font-family:var(--font);transition:all 0.15s}
+.filter-btn.on{background:var(--bg);border-color:var(--border2);color:var(--text);font-weight:500;box-shadow:0 0 0 1px var(--border2)}
+.prog{font-size:12px;color:var(--text2);margin-left:auto;white-space:nowrap}
+.card-area{perspective:1000px;margin-bottom:1rem;cursor:pointer;min-height:220px}
+.card-inner{position:relative;width:100%;min-height:220px;transition:transform 0.45s;transform-style:preserve-3d}
+.card-inner.flipped{transform:rotateY(180deg)}
+.face{position:absolute;width:100%;min-height:220px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:20px 24px;display:flex;flex-direction:column;justify-content:flex-start}
+.front{background:var(--bg)}
+.back{background:var(--bg2);transform:rotateY(180deg)}
+.meta{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.cat-tag{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em}
+.comp-tag{font-size:11px;background:var(--bg-warn);color:var(--text-warn);padding:2px 7px;border-radius:4px;font-weight:500}
+.new-tag{font-size:11px;background:var(--bg-success);color:var(--text-success);padding:2px 7px;border-radius:4px;font-weight:500}
+.card-q{font-size:17px;font-weight:500;color:var(--text);line-height:1.45;flex:1}
+.hint{font-size:12px;color:var(--text3);margin-top:12px}
+.answer-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;color:#0F6E56}
+.card-a{font-size:15px;font-weight:500;color:var(--text);margin-bottom:8px;line-height:1.4}
+.card-note{font-size:13px;color:var(--text2);line-height:1.55}
+.nav{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.nav-btn{background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius);padding:9px 20px;font-size:13px;cursor:pointer;color:var(--text);font-family:var(--font)}
+.nav-btn:hover{background:var(--bg2)}
+.nav-btn:active{opacity:0.7}
+.ctr-wrap{text-align:center;flex:1}
+.ctr{font-size:13px;color:var(--text2)}
+.known-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.action-row{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.known-btn{background:var(--bg-success);border:0.5px solid var(--border-success);border-radius:var(--radius);padding:9px 16px;font-size:13px;cursor:pointer;color:var(--text-success);font-family:var(--font)}
+.known-btn:active{opacity:0.7}
+.progress-bar-wrap{margin-top:1.5rem;background:var(--bg2);border-radius:99px;height:4px}
+.progress-bar{height:4px;border-radius:99px;background:#639922;transition:width 0.3s}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>NPFC Master Flashcards</h1>
+  <p class="subtitle">National Personal Finance Challenge — all 6 topics · competition terms · advanced terms</p>
+  <div class="stats-row">
+    <div class="stat">Total: <strong id="total-count">0</strong> cards</div>
+    <div class="stat">From video: <strong id="comp-count">0</strong></div>
+    <div class="stat">New terms: <strong id="new-count">0</strong></div>
+  </div>
+  <div class="top-bar">
+    <button class="filter-btn on" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('earn',this)" style="color:#185FA5">Earning</button>
+    <button class="filter-btn" onclick="setFilter('spend',this)" style="color:#639922">Spending</button>
+    <button class="filter-btn" onclick="setFilter('save',this)" style="color:#0F6E56">Saving</button>
+    <button class="filter-btn" onclick="setFilter('invest',this)" style="color:#533AB7">Investing</button>
+    <button class="filter-btn" onclick="setFilter('credit',this)" style="color:#D85A30">Credit</button>
+    <button class="filter-btn" onclick="setFilter('risk',this)" style="color:#BA7517">Risk</button>
+    <button class="filter-btn" onclick="setFilter('comp',this)" style="color:#993C1D">⚠ From Video</button>
+    <button class="filter-btn" onclick="setFilter('new',this)" style="color:#0F6E56">★ New Terms</button>
+    <span class="prog" id="prog">0% done</span>
+  </div>
+  <div class="card-area" onclick="flip()">
+    <div class="card-inner" id="ci">
+      <div class="face front">
+        <div class="meta"><span class="cat-tag" id="ctag"></span><span id="comp-badge"></span></div>
+        <div class="card-q" id="cq"></div>
+        <div class="hint">tap to reveal answer</div>
+      </div>
+      <div class="face back">
+        <div class="meta"><span class="cat-tag" id="ctag2"></span><span id="comp-badge2"></span></div>
+        <div class="answer-label">Answer</div>
+        <div class="card-a" id="ca"></div>
+        <div class="card-note" id="cn"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="prev()">← Prev</button>
+    <div class="ctr-wrap">
+      <div class="ctr" id="ctr"></div>
+      <div class="known-sub" id="known-ctr"></div>
+    </div>
+    <button class="nav-btn" onclick="next()">Next →</button>
+  </div>
+  <div class="action-row">
+    <button class="known-btn" onclick="markKnown()">✓ Know it</button>
+    <button class="filter-btn" onclick="shuffle()">⇌ Shuffle</button>
+    <button class="filter-btn" onclick="onlyUnknown()">Study weak spots</button>
+    <button class="filter-btn" onclick="resetKnown()">Reset</button>
+  </div>
+  <div class="progress-bar-wrap" style="margin-top:1rem">
+    <div class="progress-bar" id="pbar" style="width:0%"></div>
+  </div>
+</div>
+<script>
+const ALL=[
+  // ── EARNING ──────────────────────────────────────────────
+  {c:"earn",q:"Gross Income",a:"Total income before any taxes or deductions.",n:"What you earn on paper — your salary or wages before anything is taken out."},
+  {c:"earn",q:"Net Income / Take-Home Pay",a:"Income after federal, state, and local taxes are withheld.",n:"Also called spendable income. The number that actually hits your bank account."},
+  {c:"earn",q:"Human Capital",a:"The skills, education, experience, and knowledge a person has.",n:"More human capital = higher earning potential. Investing in education builds it."},
+  {c:"earn",q:"Opportunity Cost",a:"The value of the next best alternative you give up when making a choice.",n:"Getting a degree costs tuition + lost wages — that's the opportunity cost."},
+  {c:"earn",q:"Marginal Tax Rate",a:"The tax rate applied to your last dollar earned.",n:"The U.S. uses a progressive system — higher income hits higher brackets, but only that bracket's income is taxed at that rate."},
+  {c:"earn",q:"W-2",a:"Employer form showing wages earned and taxes withheld — used to file your tax return.",n:"Having a W-2 means you're an employee. Employer withholds taxes for you."},
+  {c:"earn",q:"1099",a:"Form for independent contractors — no taxes withheld automatically.",n:"You must pay self-employment tax yourself. Freelancers and gig workers get 1099s."},
+  {c:"earn",q:"FICA",a:"Federal Insurance Contributions Act — funds Social Security (6.2%) and Medicare (1.45%).",n:"Automatically withheld from every paycheck. Employers match your contribution."},
+  {c:"earn",q:"Withholding",a:"Taxes your employer deducts from each paycheck and sends to the government.",n:"Based on your W-4 form. Too little withheld = tax bill; too much = refund."},
+  {c:"earn",q:"Progressive Tax",a:"A system where higher earners pay a higher percentage of income in taxes.",n:"The U.S. federal income tax is progressive. Flat taxes charge the same rate for everyone."},
+  {c:"earn",q:"Disposable Income",a:"Income remaining after paying taxes.",n:"What you have available to spend, save, or invest."},
+  {c:"earn",q:"Earned vs. Unearned Income",a:"Earned: wages, salaries, tips. Unearned: interest, dividends, rent, capital gains.",n:"Unearned income is money your money makes for you — no labor required."},
+  {c:"earn",q:"Employee Benefits",a:"Non-wage compensation: health insurance, retirement plans, paid leave.",n:"Part of total compensation. A job paying $60k with great benefits may beat one paying $70k without."},
+  {c:"earn",q:"401(k) Employer Match",a:"Employer contributes to your 401(k) based on your own contributions — free money.",n:"Always contribute enough to capture the full match. Not doing so is leaving compensation on the table."},
+  {c:"earn",q:"Gig Economy",a:"A system where people earn money providing on-demand services through digital platforms.",n:"Also called sharing or access economy. Uber, DoorDash, Fiverr are examples. No team got this in the video!",comp:true,isnew:true},
+  {c:"earn",q:"Self-Employment Tax",a:"The combined Social Security and Medicare tax paid by self-employed individuals — 15.3%.",n:"Employees split FICA with employers (each 7.65%). Self-employed pay both halves.",isnew:true},
+  {c:"earn",q:"Total Compensation",a:"All forms of pay and benefits combined: salary + bonuses + insurance + retirement + perks.",n:"Used to compare job offers more accurately than salary alone.",isnew:true},
+  {c:"earn",q:"Regressive Tax",a:"A tax that takes a larger percentage of income from lower earners than higher earners.",n:"Sales tax is regressive — a $10 tax hits someone earning $20,000 harder than someone earning $200,000.",isnew:true},
+  {c:"earn",q:"Flat Tax",a:"A tax system where everyone pays the same percentage of income regardless of earnings.",n:"Contrasts with progressive (U.S. federal income tax) and regressive taxes.",isnew:true},
+  {c:"earn",q:"Minimum Wage",a:"The lowest hourly wage an employer is legally allowed to pay workers.",n:"Set federally at $7.25/hr but many states and cities have higher minimums.",isnew:true},
+  // ── SPENDING ──────────────────────────────────────────────
+  {c:"spend",q:"Budget",a:"A written plan allocating spendable income to expenses, savings, and giving.",n:"Balances needs vs. wants. A budget is a plan — not a restriction."},
+  {c:"spend",q:"Fixed Expense",a:"A cost that stays the same every month — rent, car payment, loan payment.",n:"Harder to cut quickly. Should be the first thing accounted for in a budget."},
+  {c:"spend",q:"Variable Expense",a:"A cost that changes month to month — groceries, gas, entertainment.",n:"Easier to adjust. Good place to look when trying to reduce spending."},
+  {c:"spend",q:"Needs vs. Wants",a:"Needs: food, shelter, transportation, healthcare. Wants: everything else.",n:"The foundational distinction in budgeting."},
+  {c:"spend",q:"50/30/20 Rule",a:"50% needs, 30% wants, 20% savings/debt repayment.",n:"A popular budgeting guideline — not a law. Adjust ratios to your situation."},
+  {c:"spend",q:"Impulse Buying",a:"An unplanned purchase driven by emotion rather than need.",n:"Major cause of budget failure. Strategies: 24-hour rule, shopping lists, no-spend days."},
+  {c:"spend",q:"Pay Yourself First",a:"Automatically saving or investing before spending on anything else.",n:"Treats savings like a required bill. Automates good behavior so discipline isn't required every month."},
+  {c:"spend",q:"Zero-Based Budget",a:"Every dollar of income is assigned a purpose — income minus all assignments equals zero.",n:"Doesn't mean spending everything — savings and investing count as assignments.",isnew:true},
+  {c:"spend",q:"Discretionary vs. Non-Discretionary Spending",a:"Discretionary: optional (dining, entertainment). Non-discretionary: required (rent, utilities, loan payments).",n:"Non-discretionary must be covered first. Discretionary is where flexibility lives.",isnew:true},
+  {c:"spend",q:"Envelope Method",a:"A cash budgeting system where money for each category is placed in labeled envelopes.",n:"Once an envelope is empty, spending stops in that category. Forces intentional spending.",isnew:true},
+  {c:"spend",q:"Consumer Price Index (CPI)",a:"A measure of the average change in prices paid by consumers for goods and services over time.",n:"Used to track inflation. When CPI rises, purchasing power falls.",isnew:true},
+  // ── SAVING ──────────────────────────────────────────────
+  {c:"save",q:"Principal",a:"The original amount deposited or borrowed, separate from any interest.",n:"Q1 from the competition. Interest is calculated on top of the principal.",comp:true},
+  {c:"save",q:"Compound Interest",a:"Earning interest on your interest — exponential growth over time.",n:"Formula: A = P(1 + r/n)^(nt). The longer the time horizon, the more dramatic the effect."},
+  {c:"save",q:"Rule of 72",a:"Divide 72 by the interest rate to find how many years to double your money.",n:"At 6%: 72÷6 = 12 years. At 9%: 72÷9 = 8 years. Common competition math question."},
+  {c:"save",q:"APY (Annual Percentage Yield)",a:"Real return on savings including compounding — always higher than the stated rate.",n:"Use APY to compare savings accounts. Higher compounding frequency = higher APY."},
+  {c:"save",q:"APR (Annual Percentage Rate)",a:"The yearly cost of borrowing, not including compounding effects.",n:"Used for loans and credit cards. Lower APR = cheaper to borrow."},
+  {c:"save",q:"FDIC Insurance",a:"Covers up to $250,000 per depositor per bank if the bank fails.",n:"Applies to checking, savings, CDs, and money market accounts."},
+  {c:"save",q:"Liquidity",a:"How quickly an asset can be converted to cash without losing value.",n:"Savings accounts = very liquid. CDs = less liquid (penalty to exit). Real estate = illiquid."},
+  {c:"save",q:"Emergency Fund",a:"3–6 months of living expenses in a liquid, safe account.",n:"First financial priority before investing. Prevents going into debt during job loss or crisis."},
+  {c:"save",q:"Certificate of Deposit (CD)",a:"A deposit locked for a fixed term at a higher interest rate. Early withdrawal = penalty.",n:"Q7 from the video. FDIC insured. Tradeoff: higher return for less liquidity.",comp:true},
+  {c:"save",q:"Money Market Account",a:"Savings account with higher interest rates and limited transactions. FDIC insured.",n:"Usually requires a higher minimum balance."},
+  {c:"save",q:"Simple vs. Compound Interest",a:"Simple: interest on principal only. Compound: interest on principal + previously earned interest.",n:"Compound grows dramatically faster over long periods."},
+  {c:"save",q:"Inflation Risk",a:"The risk that inflation erodes the purchasing power of money that isn't invested.",n:"Q15 from the video — Fred's buried cash. Cash loses real value if not earning a return above inflation.",comp:true},
+  {c:"save",q:"Ledger Balance vs. Available Balance",a:"Ledger: start-of-day balance from completed transactions. Available: what you can spend right now.",n:"Q4 from the video. Pending charges, holds, and uncleared deposits explain the gap.",comp:true},
+  {c:"save",q:"Purchasing Power",a:"The amount of goods or services that money can buy at a given time.",n:"Inflation reduces purchasing power over time. A core reason to invest rather than hold cash.",isnew:true},
+  {c:"save",q:"NCUA",a:"National Credit Union Administration — insures deposits at credit unions up to $250,000.",n:"The credit union equivalent of FDIC. Same coverage limit per depositor.",isnew:true},
+  {c:"save",q:"CD Laddering",a:"Splitting savings across multiple CDs with staggered maturity dates to maintain liquidity while earning higher rates.",n:"Example: buy a 1-year, 2-year, and 3-year CD. As each matures, reinvest at the longest term.",isnew:true},
+  // ── INVESTING ──────────────────────────────────────────────
+  {c:"invest",q:"Stock (Equity)",a:"An ownership share in a company. You profit from dividends and price appreciation.",n:"Higher risk, higher long-run expected return. Stockholders are part-owners of the company."},
+  {c:"invest",q:"Bond (Debt)",a:"A loan you make to a government or company. They pay fixed interest (coupon) and return principal at maturity.",n:"Lower risk than stocks. Bond prices move opposite to interest rates."},
+  {c:"invest",q:"Callable Bond / Call Feature",a:"A bond the issuing company can repurchase from you before the maturity date.",n:"Q16 from the video. Companies call bonds when rates fall so they can reissue cheaper. Bad for investors.",comp:true},
+  {c:"invest",q:"Diversification",a:"Spreading investments across different assets to reduce risk without sacrificing expected return.",n:"Reduces unsystematic (company-specific) risk. Can't eliminate systematic (market-wide) risk."},
+  {c:"invest",q:"Risk vs. Return Tradeoff",a:"Higher potential return always comes with higher risk.",n:"Stocks > bonds > savings accounts in both risk AND long-run expected return."},
+  {c:"invest",q:"Bull Market",a:"A period of rising stock prices (typically 20%+ gain from recent lows) and investor optimism.",n:"Opposite of a bear market."},
+  {c:"invest",q:"Bear Market",a:"A period of falling stock prices (20%+ decline) and investor pessimism.",n:"Opposite of a bull market."},
+  {c:"invest",q:"Mutual Fund",a:"A pooled investment actively managed by a professional holding many stocks and/or bonds.",n:"Higher fees than index funds due to active management."},
+  {c:"invest",q:"Index Fund",a:"Tracks a market index (like the S&P 500). Passively managed, very low fees.",n:"Outperforms most actively managed funds long-term due to lower costs."},
+  {c:"invest",q:"ETF (Exchange-Traded Fund)",a:"Like an index fund but trades on an exchange like a stock throughout the day.",n:"Low fees, highly liquid, tax-efficient."},
+  {c:"invest",q:"Capital Gain",a:"Profit from selling an investment for more than you paid.",n:"Short-term (<1 year): taxed as ordinary income. Long-term (>1 year): taxed at lower preferential rates."},
+  {c:"invest",q:"Dividend",a:"Cash payment a company makes to shareholders from profits.",n:"Reinvesting dividends dramatically accelerates compounding over time."},
+  {c:"invest",q:"Dollar-Cost Averaging",a:"Investing a fixed amount on a regular schedule regardless of market price.",n:"Reduces impact of volatility — you buy more shares when prices are low, fewer when high."},
+  {c:"invest",q:"Asset Allocation",a:"How you divide a portfolio among asset classes: stocks, bonds, cash, real estate.",n:"Based on risk tolerance, time horizon, and goals."},
+  {c:"invest",q:"Roth IRA",a:"Funded with after-tax dollars. Growth and withdrawals in retirement are tax-free. No RMDs.",n:"Q3 topic. Best if you expect to be in a higher tax bracket in retirement.",comp:true},
+  {c:"invest",q:"Traditional IRA / 401(k)",a:"Funded with pre-tax dollars — reduces taxable income now. Taxed on withdrawal.",n:"RMDs begin at age 73."},
+  {c:"invest",q:"Required Minimum Distribution (RMD)",a:"The minimum the IRS requires you to withdraw annually from Traditional IRAs/401(k)s starting at age 73.",n:"Q3 from the video. Roth IRAs have NO RMDs during the owner's lifetime.",comp:true},
+  {c:"invest",q:"Vesting",a:"The process by which an employee earns full ownership of employer-contributed retirement funds over time.",n:"Q19 from the video. Fully vested = you keep all employer contributions if you leave.",comp:true},
+  {c:"invest",q:"401(k) Match Math",a:"Calculate: your contribution + dollar-for-dollar match up to X% + partial match for next Y%.",n:"Q20: 5% of $70,000 = $3,500 you. Employer: 4%×$70k=$2,800 + 1%×$70k×0.5=$350 = $3,150. Total = $6,650.",comp:true},
+  {c:"invest",q:"Expense Ratio",a:"Annual fee charged by a fund as a percentage of assets under management.",n:"Lower is better. Index funds typically 0.03–0.20%. Actively managed funds often 0.5–1.5%+."},
+  {c:"invest",q:"Portfolio",a:"The total collection of all your investments.",n:"A well-constructed portfolio is diversified across asset classes, sectors, and geographies."},
+  {c:"invest",q:"Net Worth",a:"Assets minus liabilities.",n:"The true measure of financial health. Building net worth over time is the ultimate personal finance goal."},
+  {c:"invest",q:"Market Capitalization",a:"Total value of a company's shares: price × shares outstanding.",n:"Large-cap (>$10B), mid-cap ($2–10B), small-cap (<$2B)."},
+  {c:"invest",q:"Limit Order",a:"A stock order to buy or sell only at a specific price or better.",n:"Q18 from the video. Executes after all previously received orders — not guaranteed to fill immediately.",comp:true},
+  {c:"invest",q:"Discount Points (Mortgage)",a:"Prepaid interest paid upfront to reduce the interest rate on a mortgage. 1 point = 1% of loan.",n:"Q11 & Q12. 3 points on $300,000 = $9,000. No team got Q11 — everyone said 'down payment.'",comp:true},
+  {c:"invest",q:"Market Order",a:"A stock order to buy or sell immediately at the current market price.",n:"Guaranteed to execute but not at a guaranteed price. Use when speed matters more than exact price.",isnew:true},
+  {c:"invest",q:"Stop-Loss Order",a:"An order to automatically sell a stock if it falls to a specified price, limiting potential losses.",n:"Example: buy at $50, set stop-loss at $40 — automatically sells if price drops to $40.",isnew:true},
+  {c:"invest",q:"Systematic vs. Unsystematic Risk",a:"Systematic: market-wide risk (recession, inflation) — can't diversify away. Unsystematic: company-specific — diversification reduces this.",n:"Diversification eliminates unsystematic risk. You're always exposed to systematic risk in markets.",isnew:true},
+  {c:"invest",q:"Time Value of Money",a:"A dollar today is worth more than a dollar in the future because of its earning potential.",n:"Foundation of all finance. Present value vs. future value calculations are built on this concept.",isnew:true},
+  {c:"invest",q:"Prospectus",a:"A formal document detailing an investment offering — risks, fees, management, and objectives.",n:"Required by the SEC for mutual funds and new stock offerings (IPOs). Read before investing.",isnew:true},
+  {c:"invest",q:"Rebalancing",a:"Periodically adjusting your portfolio back to your target asset allocation after market movements shift it.",n:"If stocks surge, they become a larger share than intended. Rebalancing sells some stocks and buys bonds.",isnew:true},
+  {c:"invest",q:"IPO (Initial Public Offering)",a:"The first time a private company offers shares to the public on a stock exchange.",n:"Companies go public through an IPO to raise capital. Early investors and employees can cash out.",isnew:true},
+  {c:"invest",q:"Preferred Stock vs. Common Stock",a:"Preferred: fixed dividends, priority in bankruptcy, usually no voting rights. Common: variable dividends, voting rights, higher growth potential.",n:"Preferred stockholders get paid before common stockholders if a company goes bankrupt.",isnew:true},
+  {c:"invest",q:"Bond Yield",a:"The return an investor earns on a bond. Moves inversely to bond price.",n:"When interest rates rise, existing bond prices fall (and yields rise). When rates fall, bond prices rise.",isnew:true},
+  {c:"invest",q:"Maturity Date (Bond)",a:"The date on which a bond's principal is repaid to the investor.",n:"Short-term bonds mature in 1–3 years. Long-term can be 10–30 years. Longer = more interest rate risk.",isnew:true},
+  {c:"invest",q:"P/E Ratio (Price-to-Earnings)",a:"Stock price divided by earnings per share. Used to evaluate whether a stock is over or undervalued.",n:"High P/E may mean overvalued or high growth expectations. Low P/E may signal undervaluation.",isnew:true},
+  {c:"invest",q:"Short Selling",a:"Borrowing shares and selling them, hoping to buy them back cheaper later and pocket the difference.",n:"Profit when stock prices fall. Unlimited loss potential if the stock rises instead.",isnew:true},
+  // ── CREDIT ──────────────────────────────────────────────
+  {c:"credit",q:"Being Upside Down / Underwater / Negative Equity",a:"Owing more on a loan than the asset is currently worth.",n:"Q2 from the video. Common with cars due to rapid depreciation. Negative equity was also accepted.",comp:true},
+  {c:"credit",q:"FICO Score Breakdown",a:"Payment history 35%, amounts owed 30%, length of history 15%, new credit 10%, credit mix 10%. Range: 300–850.",n:"Payment history is the single biggest factor. Never missing a payment is the most important credit habit."},
+  {c:"credit",q:"Credit Utilization",a:"Percentage of available revolving credit you're using. Keep under 30%.",n:"Part of 'amounts owed' (30% of FICO). High utilization signals financial stress to lenders."},
+  {c:"credit",q:"Hard Inquiry",a:"A credit check triggered when you apply for credit. Slightly lowers your score for ~2 years.",n:"Multiple hard inquiries for the same loan type in a short window are often treated as one inquiry."},
+  {c:"credit",q:"Soft Inquiry",a:"A credit check for background checks or pre-approvals. Does NOT affect your score.",n:"Checking your own credit is a soft inquiry. Employer credit checks are also soft."},
+  {c:"credit",q:"Amortization",a:"How loan payments are split between interest and principal over time.",n:"Early payments are mostly interest; later payments mostly principal. An amortization schedule shows every payment."},
+  {c:"credit",q:"Balloon Payment",a:"A large lump sum due at the end of a loan term.",n:"Common in some mortgages and auto loans. Low monthly payments but requires a big payoff at the end."},
+  {c:"credit",q:"Secured vs. Unsecured Loan",a:"Secured: backed by collateral — lower rate. Unsecured: no collateral (credit cards) — higher rate.",n:"Lenders charge more for unsecured loans because they have no asset to seize on default."},
+  {c:"credit",q:"Collateral",a:"An asset pledged to secure a loan — if you default, the lender seizes it.",n:"Q17 from the video. A car is collateral for an auto loan; a house for a mortgage.",comp:true},
+  {c:"credit",q:"Default",a:"Failing to repay a loan as agreed. Damages credit and stays on report 7 years.",n:"After default, lenders can pursue collections, sue, or repossess/foreclose."},
+  {c:"credit",q:"Delinquency",a:"A payment that is past due but not yet in default.",n:"Even 30 days late starts hurting your score. 60, 90, 120+ days late cause progressively more damage."},
+  {c:"credit",q:"Revolving / Open-End Credit",a:"Credit with a flexible limit that resets as you repay — like a credit card.",n:"You can borrow, repay, and borrow again up to your limit indefinitely."},
+  {c:"credit",q:"Installment / Closed-End Credit",a:"Fixed loan with equal payments over a set period — mortgages, auto loans, student loans.",n:"Q8 from the video. A car loan is closed-end and secured. Not reusable once paid off.",comp:true},
+  {c:"credit",q:"Subprime Borrower",a:"A borrower with a low credit score (typically below 620). Lenders charge higher rates.",n:"Higher default risk = higher cost of borrowing."},
+  {c:"credit",q:"Grace Period",a:"The window (~21 days) after a billing cycle ends to pay in full with no interest charged.",n:"Only applies to regular purchases — NOT cash advances, which accrue interest from day one."},
+  {c:"credit",q:"Cash Advance",a:"Borrowing cash from your credit card line. Interest accrues from day one — no grace period.",n:"Q10 from the video — no team got this. Also has fees (typically 3–5% of the advance). Very expensive.",comp:true},
+  {c:"credit",q:"Minimum Payment",a:"The smallest amount you can pay on a credit card to stay current.",n:"Paying only the minimum means you pay mostly interest for years and the balance barely decreases."},
+  {c:"credit",q:"Debt-to-Income Ratio (DTI)",a:"Monthly debt payments ÷ gross monthly income. Under 36% is generally healthy.",n:"Lenders use DTI to assess repayment ability. High DTI = lenders may deny credit or charge more."},
+  {c:"credit",q:"Cosigner",a:"A person who signs a loan with the primary borrower and is equally responsible for repayment.",n:"If the borrower defaults, the cosigner's credit is damaged too."},
+  {c:"credit",q:"Predatory Lending",a:"Lenders targeting vulnerable borrowers with unfair, deceptive, or abusive loan terms.",n:"Common with payday loans, rent-to-own, and some auto dealers."},
+  {c:"credit",q:"Payday Loan",a:"A short-term, high-fee loan due on your next payday. APRs can exceed 400%.",n:"Can trap borrowers in a debt cycle. Nearly always a bad financial decision."},
+  {c:"credit",q:"Foreclosure",a:"Legal process where a lender takes possession of a home because the borrower stopped making mortgage payments.",n:"Devastating to credit and results in losing the home."},
+  {c:"credit",q:"Repossession",a:"Lender takes back a secured asset (usually a car) when the borrower stops making payments.",n:"Can happen quickly — sometimes overnight without warning."},
+  {c:"credit",q:"Bankruptcy",a:"Legal declaration that you cannot repay debts. Wipes some debt but damages credit for 7–10 years.",n:"Chapter 7: liquidation. Chapter 13: repayment plan. Last resort."},
+  {c:"credit",q:"FAFSA",a:"Free Application for Federal Student Aid — determines eligibility for grants, work-study, and federal loans.",n:"Must be filed every year. Opens October 1. Based on family financial information."},
+  {c:"credit",q:"Subsidized vs. Unsubsidized Student Loan",a:"Subsidized: government pays interest while in school. Unsubsidized: interest accrues immediately.",n:"Subsidized is need-based. Unsubsidized is available to all. Capitalize interest = owe more at graduation."},
+  {c:"credit",q:"Annual Fee (Credit Card)",a:"A yearly charge for holding a credit card — regardless of use.",n:"Only worth paying if rewards/benefits exceed the fee."},
+  {c:"credit",q:"Scam Response — First Action",a:"Contact your financial institution immediately — report it, request a new card, change passwords.",n:"Q9 from the video. Freezing assets was also accepted. Act fast to limit damage.",comp:true},
+  {c:"credit",q:"Introductory / Teaser Rate",a:"A low promotional interest rate for an initial period, after which the rate jumps significantly.",n:"Common on credit cards ('0% APR for 12 months'). After the promo ends, rates often reset to 20%+.",isnew:true},
+  {c:"credit",q:"Charge-Off",a:"When a creditor writes off a debt as a loss after extended non-payment (usually 180 days).",n:"The debt doesn't disappear — it can be sold to a collection agency. Still destroys credit.",isnew:true},
+  {c:"credit",q:"Debt Consolidation",a:"Combining multiple debts into a single loan, often at a lower interest rate.",n:"Simplifies payments and can reduce total interest paid. Doesn't reduce the amount owed.",isnew:true},
+  {c:"credit",q:"APR vs. Interest Rate (Loan)",a:"Interest rate: the base cost of borrowing. APR: includes fees and other costs — the true total cost.",n:"Always compare APR, not just the stated interest rate, when evaluating loan offers.",isnew:true},
+  {c:"credit",q:"Credit Freeze",a:"Restricts access to your credit report so new accounts cannot be opened in your name.",n:"Free to place and lift. Strongest protection against identity theft. Does not affect your score.",isnew:true},
+  {c:"credit",q:"Debt Snowball vs. Debt Avalanche",a:"Snowball: pay smallest balance first for motivation. Avalanche: pay highest interest rate first to minimize total interest.",n:"Avalanche saves more money mathematically. Snowball provides psychological wins. Both work if followed consistently.",isnew:true},
+  // ── RISK ──────────────────────────────────────────────
+  {c:"risk",q:"Underwriting (Insurance)",a:"The process insurers use to evaluate risk and decide whether to offer coverage and at what price.",n:"Q5 from the video. Actuarial science provides the math; underwriting is the decision process.",comp:true},
+  {c:"risk",q:"Premium",a:"The amount you pay monthly or annually to maintain an insurance policy.",n:"Paying the premium transfers risk to the insurer. Higher risk profile = higher premium."},
+  {c:"risk",q:"Deductible",a:"The amount you pay out of pocket before insurance covers the rest.",n:"Higher deductible = lower premium. Lower deductible = higher premium."},
+  {c:"risk",q:"Copay",a:"A fixed dollar amount you pay per medical visit or service, after meeting your deductible.",n:"Separate from the deductible. Common in health insurance plans."},
+  {c:"risk",q:"Coinsurance",a:"After the deductible, you pay a percentage of costs (e.g. 20%) and insurance covers the rest (80%).",n:"Common structure: deductible → coinsurance → out-of-pocket maximum."},
+  {c:"risk",q:"Out-of-Pocket Maximum",a:"The most you'll pay in a year. After hitting it, insurance covers 100% of covered costs.",n:"Protects against catastrophic medical bills. Premium payments don't count toward this limit."},
+  {c:"risk",q:"Comprehensive Car Insurance",a:"Covers non-collision damage: hail, theft, fire, floods, fallen trees, animal strikes.",n:"Q13 from the video — all four teams got it. Distinct from collision (accidents with other cars/objects).",comp:true},
+  {c:"risk",q:"Collision Insurance",a:"Covers damage to your car from accidents with other vehicles or objects.",n:"Comprehensive covers acts of nature/theft; collision covers crashes. Lenders usually require both on financed vehicles.",isnew:true},
+  {c:"risk",q:"Liability Coverage",a:"Covers damage or injury you cause to others. Required in most auto insurance policies.",n:"Bodily injury liability + property damage liability. Minimum amounts required by each state."},
+  {c:"risk",q:"Term Life Insurance",a:"Coverage for a set number of years. Pays death benefit only if you die during the term.",n:"Cheaper than whole life. Best for people who need coverage during working/child-rearing years."},
+  {c:"risk",q:"Whole Life Insurance",a:"Permanent coverage that never expires and builds cash value over time.",n:"Much more expensive than term. Cash value grows slowly and can be borrowed against."},
+  {c:"risk",q:"Beneficiary",a:"The person named to receive the payout from a life insurance policy or retirement account.",n:"Must be updated after major life events — marriage, divorce, death of a named beneficiary."},
+  {c:"risk",q:"4 Risk Management Strategies",a:"Accept (live with it), Avoid (don't do it), Reduce (take precautions), Transfer (buy insurance).",n:"Insurance is the primary way individuals transfer risk."},
+  {c:"risk",q:"FSA (Flexible Spending Account)",a:"Employer-managed, pre-tax healthcare account. Use it or lose it at year-end.",n:"Q14 from the video. Key distinguisher from HSA: FSA has 'use it or lose it' rule and is employer-owned.",comp:true},
+  {c:"risk",q:"HSA (Health Savings Account)",a:"Pre-tax account for medical expenses tied to a high-deductible health plan. Rolls over indefinitely.",n:"Triple tax advantage: pre-tax in, tax-free growth, tax-free out for medical costs. You own it — not your employer."},
+  {c:"risk",q:"FSA vs. HSA — Key Difference",a:"FSA: use it or lose it, employer-owned, any health plan eligible. HSA: rolls over forever, you own it, requires HDHP.",n:"The 'forfeit unused money at year-end' clue = FSA every time. Q14 tested exactly this.",comp:true},
+  {c:"risk",q:"Disability Insurance",a:"Replaces a portion of your income if you can't work due to illness or injury.",n:"Short-term (weeks to months) and long-term (years to retirement). Often overlooked but statistically important."},
+  {c:"risk",q:"Renter's Insurance",a:"Covers a renter's personal property and liability inside a rented unit — not the building.",n:"Building is the landlord's responsibility. Very affordable and covers theft, fire, water damage to belongings."},
+  {c:"risk",q:"Identity Theft",a:"Stolen personal information used to commit fraud — open accounts, file taxes, make purchases.",n:"Minimize by guarding SSN, monitoring credit reports, using unique passwords, enabling two-factor authentication."},
+  {c:"risk",q:"Phishing",a:"A scam where criminals impersonate a trusted entity via email/text to steal personal or financial info.",n:"Red flags: urgent language, misspelled URLs, requests for passwords or SSNs."},
+  {c:"risk",q:"Actuary",a:"A professional who uses statistics and math to calculate risk and set insurance premiums.",n:"Actuaries determine the probability of events (death, accident, illness) to price insurance correctly."},
+  {c:"risk",q:"Umbrella Insurance",a:"Additional liability coverage beyond the limits of your home or auto policy.",n:"Kicks in when underlying policy limits are exceeded. Relatively inexpensive for the extra protection.",isnew:true},
+  {c:"risk",q:"Subrogation",a:"The right of an insurer to pursue a third party that caused a loss after paying the insured's claim.",n:"Example: your insurer pays your claim after an accident, then sues the at-fault driver to recover the cost.",isnew:true},
+  {c:"risk",q:"Moral Hazard",a:"The tendency to take more risks when protected from the consequences — e.g., by insurance.",n:"Insurers use deductibles and coinsurance to reduce moral hazard by keeping you financially exposed.",isnew:true},
+  {c:"risk",q:"Adverse Selection",a:"The tendency for higher-risk individuals to be more likely to seek insurance than lower-risk individuals.",n:"Reason insurers ask health/lifestyle questions — addressed through underwriting.",isnew:true},
+  {c:"risk",q:"COBRA",a:"Allows employees to continue employer-sponsored health insurance after leaving a job — but they pay the full premium.",n:"Can be very expensive since the employer no longer contributes. Provides continuity during job transitions.",isnew:true},
+  {c:"risk",q:"Flood Insurance",a:"Covers flood damage — NOT included in standard homeowner's insurance. Must be purchased separately.",n:"Often required by lenders in flood zones. Provided through the National Flood Insurance Program (NFIP).",isnew:true},
+  {c:"risk",q:"Annuity",a:"A financial product where you make payments and receive regular disbursements, often in retirement.",n:"Transfers the risk of outliving your money to an insurance company. Fixed vs. variable annuities.",isnew:true},
+  {c:"risk",q:"Long-Term Care Insurance",a:"Covers costs of assisted living, nursing home, or in-home care when you can no longer perform daily activities independently.",n:"Medicare does not cover long-term custodial care. Often overlooked in planning.",isnew:true},
+];
+// init stats
+document.getElementById('total-count').textContent=ALL.length;
+document.getElementById('comp-count').textContent=ALL.filter(d=>d.comp).length;
+document.getElementById('new-count').textContent=ALL.filter(d=>d.isnew).length;
+let filtered=[...ALL],idx=0,flipped=false,known=new Set();
+function catColor(c){return{earn:"#185FA5",spend:"#639922",save:"#0F6E56",invest:"#533AB7",credit:"#D85A30",risk:"#BA7517"}[c]||"#888"}
+function catName(c){return{earn:"Earning",spend:"Spending",save:"Saving",invest:"Investing",credit:"Credit",risk:"Risk"}[c]||c}
+function render(){
+  if(!filtered.length){document.getElementById('cq').textContent='No cards match this filter.';return}
+  const d=filtered[idx];
+  const col=catColor(d.c);
+  document.getElementById('ctag').textContent=catName(d.c);document.getElementById('ctag').style.color=col;
+  document.getElementById('ctag2').textContent=catName(d.c);document.getElementById('ctag2').style.color=col;
+  document.getElementById('cq').textContent=d.q;
+  document.getElementById('ca').textContent=d.a;
+  document.getElementById('cn').textContent=d.n;
+  const b=(d.comp?'<span class="comp-tag">⚠ From video</span>':'')+( d.isnew?'<span class="new-tag">★ New</span>':'');
+  document.getElementById('comp-badge').innerHTML=b;
+  document.getElementById('comp-badge2').innerHTML=b;
+  document.getElementById('ctr').textContent=(idx+1)+' / '+filtered.length;
+  document.getElementById('known-ctr').textContent=known.size+' of '+ALL.length+' known';
+  const pct=Math.round(known.size/ALL.length*100);
+  document.getElementById('prog').textContent=pct+'% done';
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('ci').classList.remove('flipped');flipped=false;
+}
+function flip(){document.getElementById('ci').classList.toggle('flipped');flipped=!flipped}
+function next(){idx=(idx+1)%filtered.length;render()}
+function prev(){idx=(idx-1+filtered.length)%filtered.length;render()}
+function setFilter(f,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  if(f==='all') filtered=[...ALL];
+  else if(f==='comp') filtered=ALL.filter(d=>d.comp);
+  else if(f==='new') filtered=ALL.filter(d=>d.isnew);
+  else filtered=ALL.filter(d=>d.c===f);
+  if(!filtered.length)filtered=[...ALL];
+  idx=0;render();
+}
+function shuffle(){for(let i=filtered.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[filtered[i],filtered[j]]=[filtered[j],filtered[i]];}idx=0;render()}
+function markKnown(){known.add(filtered[idx].q);next()}
+function onlyUnknown(){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('on'));
+  filtered=ALL.filter(d=>!known.has(d.q));
+  if(!filtered.length){filtered=[...ALL];}
+  idx=0;render();
+}
+function resetKnown(){known.clear();filtered=[...ALL];idx=0;render()}
+// keyboard nav
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') next();
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp') prev();
+  else if(e.key===' '){e.preventDefault();flip();}
+  else if(e.key==='Enter') markKnown();
+});
+render();
+</script>
+</body>
+</html>
